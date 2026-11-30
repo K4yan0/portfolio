@@ -42,37 +42,7 @@ Sur le front ukrainien comme dans tout espace aérien contesté, les unités de 
 
 ### Boucle de Planification 4D & Confirmation de Coupure
 
-```mermaid
-stateDiagram-v2
-    [*] --> Planifie
-
-    state "Planification Pré-Vol (SIPP 4D)" as Planifie {
-        [*] --> CalculBaseline: Brouilleurs amis actifs (Détour Sûr)
-        CalculBaseline --> CalculChoix: Évaluation des coupures GE prévues
-        CalculChoix --> AttenteValidation: Pilote choisit Rapide / 1 Coupure
-        CalculChoix --> DetourValide: Pilote choisit Détour Sûr
-        AttenteValidation --> Approuve: Commandement / GE confirme (ACK)
-        AttenteValidation --> PlanB_Expire: Refus ou délai 2 min dépassé
-        PlanB_Expire --> RouteEvitement: on_timeout = avoid
-        PlanB_Expire --> RouteDirecte: on_timeout = cross (Consigne perte de lien)
-    }
-
-    Approuve --> EnVol: Lancement Mission
-    DetourValide --> EnVol: Lancement Mission
-    RouteEvitement --> EnVol: Lancement Mission
-    RouteDirecte --> EnVol: Lancement Mission
-
-    state "Boucle de Sécurité en Vol (Tick 0,5 s)" as EnVol {
-        [*] --> Suivi: Contrôle position + liaison J/S
-        Suivi --> ReplanSecours: Nouvelle menace / coupure annulée / retard
-        ReplanSecours --> CelluleFuite: Dégagement vers cellule libre (escape_cell)
-        CelluleFuite --> Suivi: Reprise sur route de repli sûre
-        Suivi --> BrouilleurRallume: Sortie de zone + bulle GE restaurée
-    }
-
-    BrouilleurRallume --> Arrive: Sur Objectif
-    Arrive --> [*]
-```
+![Machine à États de Planification 4D & Boucle de Sécurité en Vol](/portfolio/images/hackatons/corridor/4d.jpg)
 
 ### Vues Tactiques Filtrées par Rôle & Intégration ATAK sans Plugin
 
@@ -98,33 +68,7 @@ Plusieurs missions partagent simultanément les mêmes brouilleurs et menaces. L
 
 Corridor repose sur une **architecture hexagonale légère**, conçue pour le déterminisme, le cloisonnement métier et une exécution sans verrous :
 
-```mermaid
-flowchart LR
-    subgraph UI["Clients Tactiques"]
-        WEB["Interface Web\nReact 19 · TypeScript · Mantine 9\nMapLibre GL 6 (Relief 3D + Heatmaps)"]
-        ATAK["ATAK (Android)\nGeoChat & Formes CoT Natives"]
-    end
-
-    subgraph CORE["Backend Corridor (Python 3.12 · FastAPI)"]
-        WS["Hub WebSocket & Filtre d'Audience\nContrat ws.schema.json"]
-        ENGINE["Engine (Propriétaire unique d'état)\nWorldState · SimClock · Tick 0,5 s"]
-        PLANNER["Worker SIPP 4D\nProcessPoolExecutor · Masques NumPy · Lissage"]
-        RF["Moteur Propagation RF & 3D\nApollonius 2D · DEM + OSM · ITU-R P.526"]
-        TAK["Client TAK (corridor.tak)\nEncodeur CoT u-d-f · TCP 8088"]
-    end
-
-    subgraph INFRA["Relais Tactique"]
-        OTS["OpenTAKServer 1.8.3\nStack Docker"]
-    end
-
-    WEB <-->|"/ws + /api/heatmap"| WS
-    WS <-->|"Commandes / Événements"| ENGINE
-    ENGINE <-->|"Processus Dédié (Contrôle de révision)"| PLANNER
-    PLANNER --- RF
-    ENGINE -.->|"Prochaine étape : adapters/tak"| TAK
-    TAK <-->|"CoT TCP 8088"| OTS
-    OTS <--> ATAK
-```
+![Architecture Hexagonale du Système Corridor](/portfolio/images/hackatons/corridor/archi.jpg)
 
 * **Isolation stricte du domaine :** `domain/` n'importe rien de `engine/` ni de `adapters/`. Le contrat `schema/ws.schema.json` est généré automatiquement depuis Pydantic v2 et vérifié en CI pour empêcher toute dérive entre le backend Python et le frontend TypeScript.
 * **Planification hors boucle asyncio :** La recherche 4D prenant `~0,3 à 2,0 s` en Python/NumPy pur, elle s'exécute dans un worker `ProcessPoolExecutor` isolé (en mode `spawn` pour éviter le GIL et les conflits de signaux uvicorn), avec numéros de révision écartant instantanément tout calcul périmé.

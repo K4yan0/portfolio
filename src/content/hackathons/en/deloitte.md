@@ -48,52 +48,7 @@ The core principle is simple: **AI handles the heavy lifting (speed), while the 
 
 ### Pipeline Overview & HITL Gates
 
-```mermaid
-stateDiagram-v2
-    [*] --> Phase0_Radar
-
-    state "Phase 0: Discovery & Ingestion" as Phase0_Radar {
-        [*] --> Sources
-        Sources --> BOAMP: Live BOAMP API (data.gouv.fr)
-        Sources --> TED: TED Europa v3 API (eForms XML)
-        Sources --> IMAP: Mail Scanner (IMAP SSL 993)
-        Sources --> PDF: PDF Upload (PyPDF2 <= 30 pages)
-        BOAMP --> Ready
-        TED --> Ready
-        IMAP --> Ready
-        PDF --> Ready
-    }
-
-    Phase0_Radar --> Phase1_Scoping: Select RFP
-
-    state "Phase 1: Strategy & Risk Agent" as Phase1_Scoping {
-        [*] --> JSONExtract: Gemini 2.5 Flash (JSON + Regex Shield)
-        JSONExtract --> HITL1: Risk audit, DORA, penalties
-        state HITL1 <<choice>>
-        HITL1 --> NoGo: Click NO-GO (Audit log)
-        HITL1 --> GoApproved: Click GO
-    }
-
-    NoGo --> [*]
-    Phase1_Scoping --> Phase2_Sourcing: HITL 1 approved
-
-    state "Phase 2: HR Sourcing Agent" as Phase2_Sourcing {
-        [*] --> LLMScoring: Semantic CV & Reference matching
-        LLMScoring --> HITL2: Manager adjusts squad (checkboxes)
-        HITL2 --> SquadLocked: Confirm team
-    }
-
-    Phase2_Sourcing --> Phase3_Proposal: HITL 2 approved
-
-    state "Phase 3: Finance, Drafting & Export" as Phase3_Proposal {
-        [*] --> BudgetCalc: Deterministic Python math (Sum TJM x 20d)
-        BudgetCalc --> HITL3: Partner Discount slider (0% - 20%)
-        HITL3 --> DraftMD: Drafting Agent (6 sections + mitigation)
-        DraftMD --> SmartExport: Word HTML / Outlook mailto / .md
-    }
-
-    Phase3_Proposal --> [*]
-```
+![Pipeline Overview & HITL Gates](/portfolio/images/hackatons/deloitte/e2e.jpg)
 
 ### User Journey (Thomas, Manager at Deloitte)
 
@@ -110,34 +65,7 @@ stateDiagram-v2
 
 The application uses an intentionally lean modular design (zero heavy agentic frameworks) to maximize readability, execution speed, and live-demo reliability:
 
-```mermaid
-flowchart LR
-    subgraph EXT["External Sources (Public / Corporate)"]
-        BOAMP["BOAMP API\n(data.gouv.fr - GET)"]
-        TED["TED Europa v3 API\n(POST + eForms XML)"]
-        IMAP["Mail Server\n(IMAP4_SSL : 993)"]
-        PDF["Client File\n(PDF Upload)"]
-    end
-
-    subgraph APP["Application Runtime (Python / Streamlit)"]
-        RADAR["utils_mail.py\nConnectors & Regex Scanner"]
-        CORE["app.py\nFinite State Machine (Steps 0-3)\n& Agent Orchestration"]
-        EXPORT["utils_export.py\nWord HTML & mailto:"]
-        MOCK["Deterministic Mock Mode\n(Offline Heuristics)"]
-    end
-
-    subgraph AI["Cognitive Engine (HTTPS POST)"]
-        GEMINI["Google Gemini REST API\n2.5-flash -> 1.5-flash -> 2.0-flash"]
-    end
-
-    BOAMP & TED & IMAP --> RADAR
-    RADAR --> CORE
-    PDF -->|PyPDF2 <= 30p| CORE
-    CORE -->|REST JSON Mode| GEMINI
-    GEMINI -->|JSON / Markdown| CORE
-    CORE -.->|Offline / error fallback| MOCK
-    CORE --> EXPORT
-```
+![Technical Architecture & Data Contracts](/portfolio/images/hackatons/deloitte/flow.jpg)
 
 ### Inter-Agent Data Contracts
 

@@ -42,37 +42,7 @@ On the Ukrainian frontline and in contested tactical airspaces, friendly Electro
 
 ### 4D Planning & Cut-Confirmation Loop
 
-```mermaid
-stateDiagram-v2
-    [*] --> Planned
-
-    state "Pre-Flight Planning (SIPP 4D)" as Planned {
-        [*] --> ComputeBaseline: All friendly jammers ON (Safe Detour)
-        ComputeBaseline --> ComputeChoices: Evaluate scheduled EW cuts
-        ComputeChoices --> AwaitingConfirm: Pilot selects Fastest / One-Cut
-        ComputeChoices --> SafeAccepted: Pilot selects Safe Detour
-        AwaitingConfirm --> Approved: Command / EW confirms cut (ACK)
-        AwaitingConfirm --> PlanB_Timeout: Refused or 2-min deadline missed
-        PlanB_Timeout --> AvoidRoute: on_timeout = avoid
-        PlanB_Timeout --> CrossRoute: on_timeout = cross (Lost-Link Failsafe)
-    }
-
-    Approved --> InFlight: Mission Launch
-    SafeAccepted --> InFlight: Mission Launch
-    AvoidRoute --> InFlight: Mission Launch
-    CrossRoute --> InFlight: Mission Launch
-
-    state "In-Flight Safety Loop (0.5 s Tick)" as InFlight {
-        [*] --> Monitoring: Track drone + J/S link status
-        Monitoring --> ReplanFallback: New threat / cut cancelled / drone late
-        ReplanFallback --> EscapeCell: Escape to nearest free cell
-        EscapeCell --> Monitoring: Continue on safe fallback route
-        Monitoring --> JammerRestarted: Drone exits + EW bubble restored
-    }
-
-    JammerRestarted --> Arrived: On Target
-    Arrived --> [*]
-```
+![4D Planning & In-Flight Safety State Machine](/portfolio/images/hackatons/corridor/4d.jpg)
 
 ### Role-Filtered Tactical Views & Zero-Plugin ATAK Integration
 
@@ -98,33 +68,7 @@ Multiple missions share the same airspace and jammers simultaneously. The backen
 
 Corridor follows a **lightweight hexagonal architecture** designed for deterministic behavior, clean boundaries, and zero-lock concurrency:
 
-```mermaid
-flowchart LR
-    subgraph UI["Tactical Clients"]
-        WEB["Web Front End\nReact 19 · TypeScript · Mantine 9\nMapLibre GL 6 (3D Terrain + Heatmaps)"]
-        ATAK["ATAK (Android)\nNative GeoChat & CoT Shapes"]
-    end
-
-    subgraph CORE["Corridor Backend (Python 3.12 · FastAPI)"]
-        WS["WebSocket Hub & Audience Filter\nws.schema.json Contract"]
-        ENGINE["Engine (Single State Owner)\nWorldState · SimClock · 0.5 s Safety Tick"]
-        PLANNER["4D SIPP Worker\nProcessPoolExecutor · NumPy Masks · Smooth"]
-        RF["RF & 3D Propagation Engine\nApollonius 2D · DEM + OSM · ITU-R P.526"]
-        TAK["TAK Client (corridor.tak)\nCoT u-d-f Encoder · TCP 8088"]
-    end
-
-    subgraph INFRA["Tactical Relay"]
-        OTS["OpenTAKServer 1.8.3\nDocker Stack"]
-    end
-
-    WEB <-->|"/ws + /api/heatmap"| WS
-    WS <-->|"Commands / Events"| ENGINE
-    ENGINE <-->|"Spawned Process (Revision-Checked)"| PLANNER
-    PLANNER --- RF
-    ENGINE -.->|"Next: adapters/tak"| TAK
-    TAK <-->|"CoT TCP 8088"| OTS
-    OTS <--> ATAK
-```
+![Corridor Hexagonal System Architecture](/portfolio/images/hackatons/corridor/archi.jpg)
 
 * **Pure Domain Isolation:** `domain/` has zero imports from `engine/` or `adapters/`. `schema/ws.schema.json` is auto-generated from Pydantic v2 models and enforced in CI so the React/TypeScript frontend never drifts from the Python backend.
 * **Off-Event-Loop Planning:** Because 4D SIPP search in 3D takes `~0.3–2.0 s` in pure Python/NumPy, plans run inside a spawned `ProcessPoolExecutor` worker (avoiding Python's GIL and signal-handler inheritance bugs), tagged with per-mission revision IDs to drop stale results immediately.

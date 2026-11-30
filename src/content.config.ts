@@ -40,6 +40,7 @@ const hackathonsCollection = defineCollection({
     winStatus: z.string().optional(),
     techStack: z.array(z.string()),
     githubUrl: z.string().optional(),
+    liveUrl: z.string().optional(),
     coverImage: z.string().optional(),
     hostLogos: z.array(z.object({
       src: z.string(),

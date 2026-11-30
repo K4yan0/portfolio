@@ -48,52 +48,7 @@ Le principe directeur est simple : **l'IA abat le travail de fond (vitesse), mai
 
 ### Vue d'ensemble du Pipeline & des Jalons HITL
 
-```mermaid
-stateDiagram-v2
-    [*] --> Phase0_Radar
-
-    state "Phase 0 : Veille & Ingestion" as Phase0_Radar {
-        [*] --> Sources
-        Sources --> BOAMP: API BOAMP Live (data.gouv.fr)
-        Sources --> TED: API TED Europa v3 (eForms XML)
-        Sources --> IMAP: Scanner Mail (IMAP SSL 993)
-        Sources --> PDF: Upload PDF (PyPDF2 <= 30 pages)
-        BOAMP --> DossierPret
-        TED --> DossierPret
-        IMAP --> DossierPret
-        PDF --> DossierPret
-    }
-
-    Phase0_Radar --> Phase1_Cadrage: Sélection du dossier
-
-    state "Phase 1 : Agent Stratège & Risques" as Phase1_Cadrage {
-        [*] --> ExtractionJSON: Gemini 2.5 Flash (JSON + Regex Shield)
-        ExtractionJSON --> HITL1: Audit risques, DORA, pénalités
-        state HITL1 <<choice>>
-        HITL1 --> NoGo: Clic NO-GO (Registre d'audit)
-        HITL1 --> GoValide: Clic GO
-    }
-
-    NoGo --> [*]
-    Phase1_Cadrage --> Phase2_Sourcing: HITL 1 validé
-
-    state "Phase 2 : Agent Sourcing RH" as Phase2_Sourcing {
-        [*] --> ScoringLLM: Matching sémantique CVs & Références
-        ScoringLLM --> HITL2: Manager ajuste la squad (checkboxes)
-        HITL2 --> SquadFigee: Confirmation équipe
-    }
-
-    Phase2_Sourcing --> Phase3_Propale: HITL 2 validé
-
-    state "Phase 3 : Finance, Rédaction & Export" as Phase3_Propale {
-        [*] --> CalculBudget: Calcul déterministe Python (Somme TJM x 20j)
-        CalculBudget --> HITL3: Slider Partner Discount (0% - 20%)
-        HITL3 --> GenerationMD: Agent Rédacteur (6 sections + mitigation)
-        GenerationMD --> SmartExport: HTML Word / Draft Outlook mailto / .md
-    }
-
-    Phase3_Propale --> [*]
-```
+![Vue d'ensemble du Pipeline & des Jalons HITL](/portfolio/images/hackatons/deloitte/e2e.jpg)
 
 ### Le parcours utilisateur (L'histoire de Thomas, Manager chez Deloitte)
 
@@ -110,34 +65,7 @@ stateDiagram-v2
 
 L'application repose sur une architecture modulaire volontairement épurée (zéro framework agentique lourd) pour maximiser la lisibilité, la vitesse d'exécution et la maintenabilité :
 
-```mermaid
-flowchart LR
-    subgraph EXT["Sources Externes (Zone Publique / Corporate)"]
-        BOAMP["API BOAMP\n(data.gouv.fr - GET)"]
-        TED["API TED Europa v3\n(POST + eForms XML)"]
-        IMAP["Serveur Mail\n(IMAP4_SSL : 993)"]
-        PDF["Fichier Client\n(Upload PDF)"]
-    end
-
-    subgraph APP["Runtime Applicatif (Python / Streamlit)"]
-        RADAR["utils_mail.py\nConnecteurs & Regex Scanner"]
-        CORE["app.py\nMachine à États (Steps 0-3)\n& Orchestration Agents"]
-        EXPORT["utils_export.py\nHTML Word & mailto:"]
-        MOCK["Mode Mock Déterministe\n(Heuristiques Offline)"]
-    end
-
-    subgraph AI["Moteur Cognitif (HTTPS POST)"]
-        GEMINI["Google Gemini REST API\n2.5-flash -> 1.5-flash -> 2.0-flash"]
-    end
-
-    BOAMP & TED & IMAP --> RADAR
-    RADAR --> CORE
-    PDF -->|PyPDF2 <= 30p| CORE
-    CORE -->|REST JSON Mode| GEMINI
-    GEMINI -->|JSON / Markdown| CORE
-    CORE -.->|Fallback si offline / erreur| MOCK
-    CORE --> EXPORT
-```
+![Architecture Technique & Contrats de Données](/portfolio/images/hackatons/deloitte/flow.jpg)
 
 ### Contrats de données entre agents
 

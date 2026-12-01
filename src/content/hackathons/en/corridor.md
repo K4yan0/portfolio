@@ -3,7 +3,7 @@ title: "Corridor: 4D Drone Route Planner & Synchronized Electronic Warfare Decon
 description: "Built during the European Defense Tech Hackathon (EDTH) Paris 2026: a 4D (space + time) drone route planner combining Safe Interval Path Planning (SIPP), 3D terrain & RF diffraction physics, live WebSocket tactical views, and zero-plugin ATAK integration."
 date: 2026-11-22
 location: "Paris, France"
-event: "European Defense Tech Hackathon (EDTH)"
+event: "European Defense Tech Hackathon"
 duration: "Weekend Sprint (Nov 20–22)"
 role: "RF Propagation, 3D Terrain & Full-Stack Engineer"
 techStack: ["Python 3.12", "FastAPI / WebSockets", "NumPy / SIPP 4D", "React 19", "TypeScript", "MapLibre GL", "ITU-R P.526 RF", "Copernicus DEM", "OpenTAKServer / CoT"]
@@ -12,6 +12,7 @@ liveUrl: "https://corridor-blue.vercel.app/"
 hostLogos:
   - src: "/portfolio/images/hackatons/EDTH-Logo.png"
     alt: "European Defense Tech Hub (EDTH)"
+    size: "compact"
 ---
 
 ## The Challenge: 48 Hours to Solve Electromagnetic Fratricide

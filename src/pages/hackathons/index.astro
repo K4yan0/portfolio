@@ -62,7 +62,7 @@ const getReadingTime = (body?: string) => {
                             <img
                               src={logo.src}
                               alt={logo.alt}
-                              class="h-5 md:h-6 w-auto object-contain"
+                              class={`${logo.size === 'compact' ? 'h-8 md:h-10' : 'h-5 md:h-6'} w-auto object-contain`}
                             />
                             {idx < entry.data.hostLogos!.length - 1 && (
                               <span class="font-mono text-[12px] text-cohere-hairline select-none">&times;</span>

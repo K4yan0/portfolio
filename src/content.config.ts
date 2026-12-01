@@ -1,5 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blogCollection = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
@@ -45,6 +46,7 @@ const hackathonsCollection = defineCollection({
     hostLogos: z.array(z.object({
       src: z.string(),
       alt: z.string(),
+      size: z.enum(['default', 'compact']).optional(),
     })).optional(),
   }),
 });

@@ -269,5 +269,111 @@ const switchLangPath = lang === 'en'
         </span>
       </div>
     </footer>
+
+    <!-- Lightweight Image & Mermaid Diagram Lightbox -->
+    <div
+      id="media-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={lang === 'fr' ? 'Aperçu agrandi' : 'Expanded media view'}
+      class="fixed inset-0 z-[100] hidden items-center justify-center bg-cohere-nearblack/90 backdrop-blur-sm p-4 md:p-8 cursor-zoom-out"
+    >
+      <button
+        id="media-lightbox-close"
+        type="button"
+        aria-label={lang === 'fr' ? 'Fermer' : 'Close'}
+        class="fixed top-5 right-5 z-[101] inline-flex items-center gap-2 rounded-pill bg-white/95 text-cohere-nearblack border border-cohere-hairline px-4 py-2 font-mono text-[12px] uppercase tracking-wider hover:bg-white transition-colors cursor-pointer"
+      >
+        <span>Esc</span>
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <div
+        id="media-lightbox-content"
+        class="relative max-w-[95vw] max-h-[92vh] flex flex-col items-center justify-center"
+      ></div>
+    </div>
+
+    <script is:inline>
+      document.addEventListener('astro:page-load', () => {
+        const lightbox = document.getElementById('media-lightbox');
+        const content = document.getElementById('media-lightbox-content');
+        const closeBtn = document.getElementById('media-lightbox-close');
+        if (!lightbox || !content) return;
+
+        const closeLightbox = () => {
+          lightbox.classList.add('hidden');
+          lightbox.classList.remove('flex');
+          content.innerHTML = '';
+          document.body.style.overflow = '';
+        };
+
+        const openWithImage = (img) => {
+          content.innerHTML = '';
+          const clone = document.createElement('img');
+          clone.src = img.currentSrc || img.src;
+          clone.alt = img.alt || '';
+          clone.className = 'max-w-[95vw] max-h-[88vh] w-auto h-auto object-contain rounded-[16px] bg-white border border-white/15';
+          content.appendChild(clone);
+
+          if (img.alt) {
+            const caption = document.createElement('p');
+            caption.textContent = img.alt;
+            caption.className = 'mt-3 font-mono text-[12px] text-white/80 text-center max-w-2xl';
+            content.appendChild(caption);
+          }
+
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        };
+
+        const openWithDiagram = (diagram) => {
+          const svg = diagram.querySelector('svg');
+          if (!svg) return;
+          content.innerHTML = '';
+          const wrapper = document.createElement('div');
+          wrapper.className = 'bg-white rounded-[16px] p-6 md:p-10 max-w-[94vw] max-h-[90vh] overflow-auto border border-cohere-hairline flex items-center justify-center';
+          const svgClone = svg.cloneNode(true);
+          svgClone.style.width = 'min(88vw, 1200px)';
+          svgClone.style.height = 'auto';
+          svgClone.style.maxHeight = '82vh';
+          svgClone.style.maxWidth = '100%';
+          wrapper.appendChild(svgClone);
+          content.appendChild(wrapper);
+
+          lightbox.classList.remove('hidden');
+          lightbox.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+        };
+
+        if (!lightbox.dataset.bound) {
+          lightbox.dataset.bound = 'true';
+          lightbox.addEventListener('click', closeLightbox);
+          closeBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeLightbox();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
+              closeLightbox();
+            }
+          });
+          document.addEventListener('click', (e) => {
+            const target = e.target;
+            if (!(target instanceof Element)) return;
+            const diagram = target.closest('.prose .mermaid-diagram');
+            if (diagram) {
+              openWithDiagram(diagram);
+            }
+          });
+        }
+
+        document.querySelectorAll('.prose img').forEach((img) => {
+          if (img.dataset.lightboxBound || img.closest('a')) return;
+          img.dataset.lightboxBound = 'true';
+          img.addEventListener('click', () => openWithImage(img));
+        });
+      });
+    </script>
   </body>
 </html>

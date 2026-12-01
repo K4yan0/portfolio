@@ -26,18 +26,18 @@ const skillCategories = [
   }
 ];
 
-// Certifications Actives (configuré avec 1 carte pour le moment, prêt à évoluer)
+// Certifications Actives
 const certifications = [
   {
-    title: "Ingénierie des Données & Architecture Cloud",
-    issuer: "Fournisseur Cloud & Data",
-    issueDate: "2025",
+    title: "AgilePM® (v3) Foundation",
+    issuer: "APMG International",
+    issueDate: "18 novembre 2026",
     expiryDate: "Active",
-    credentialId: "CERT-DE-01",
-    verificationUrl: "https://www.credly.com",
-    badgeUrl: "", // Ajoutez le chemin de l'image (ex: "/portfolio/images/badge.png")
-    description: "Valide les compétences techniques pour concevoir, orchestrer et dimensionner des pipelines de données et des architectures cloud en environnement d'entreprise.",
-    tags: ["Data Engineering", "Cloud", "Pipelines"]
+    credentialId: "",
+    verificationUrl: "",
+    badgeUrl: "/portfolio/images/agile.jpg",
+    description: "Valide la maîtrise des fondamentaux du framework Agile Project Management (AgilePM v3) : livraison itérative, priorisation MoSCoW, timeboxing, rôles de gouvernance et pilotage par les risques en environnement d'entreprise.",
+    tags: ["AgilePM v3", "Gouvernance Projet", "MoSCoW", "Livraison Itérative"]
   }
 ];
 ---
@@ -176,7 +176,10 @@ const certifications = [
                 description={cert.description}
                 tags={cert.tags}
                 issuedByPrefix="Délivré par"
+                status="Certifié"
                 verifyText="Vérifier l'Accréditation"
+                officialText="Certification Officielle"
+                accreditedText="Accrédité"
               />
             ))}
           </div>

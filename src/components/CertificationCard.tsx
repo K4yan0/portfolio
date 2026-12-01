@@ -14,6 +14,8 @@ export interface CertificationCardProps {
   badgeUrl?: string;
   issuedByPrefix?: string;
   verifyText?: string;
+  officialText?: string;
+  accreditedText?: string;
 }
 
 export const CertificationCard: React.FC<CertificationCardProps> = ({
@@ -28,7 +30,9 @@ export const CertificationCard: React.FC<CertificationCardProps> = ({
   status = "Verified",
   badgeUrl,
   issuedByPrefix = "Issued by",
-  verifyText = "Verify Credential"
+  verifyText = "Verify Credential",
+  officialText = "Official Credential",
+  accreditedText = "Accredited"
 }) => {
   return (
     <div className="group flex flex-col bg-white border border-cohere-hairline rounded-lg p-6 md:p-8 transition-all duration-300 hover:border-cohere-ink">
@@ -114,7 +118,7 @@ export const CertificationCard: React.FC<CertificationCardProps> = ({
           </a>
         ) : (
           <span className="font-mono text-[12px] text-cohere-muted">
-            Official Credential
+            {officialText}
           </span>
         )}
         {credentialId ? (
@@ -123,7 +127,7 @@ export const CertificationCard: React.FC<CertificationCardProps> = ({
           </span>
         ) : (
           <span className="font-mono text-[11px] text-cohere-muted uppercase tracking-wider">
-            Accredited
+            {accreditedText}
           </span>
         )}
       </div>

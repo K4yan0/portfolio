@@ -45,6 +45,7 @@ const hackathonsCollection = defineCollection({
     hostLogos: z.array(z.object({
       src: z.string(),
       alt: z.string(),
+      size: z.enum(['default', 'compact']).optional(),
     })).optional(),
   }),
 });

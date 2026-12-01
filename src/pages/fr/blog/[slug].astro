@@ -129,19 +129,27 @@ const readingTime = Math.max(1, Math.ceil(wordCount / 200));
       
       <div class="space-y-6">
         <div class="flex flex-wrap gap-4 items-center border-b border-cohere-hairline pb-6">
-          <time class="font-mono text-[12px] text-cohere-muted tracking-wider uppercase">
-            {entry.data.pubDate.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}
-          </time>
-          <div class="w-1 h-1 bg-cohere-hairline rounded-full"></div>
+          {entry.data.pubDate && (
+            <>
+              <time class="font-mono text-[12px] text-cohere-muted tracking-wider uppercase">
+                {entry.data.pubDate.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' })}
+              </time>
+              <div class="w-1 h-1 bg-cohere-hairline rounded-full"></div>
+            </>
+          )}
           <span class="font-mono text-[12px] text-cohere-muted tracking-wider uppercase">
             {readingTime} min de lecture
           </span>
-          <div class="w-1 h-1 bg-cohere-hairline rounded-full"></div>
-          <div class="flex gap-2">
-            {entry.data.tags.map((tag) => (
-              <Tag variant="blog" label={tag} />
-            ))}
-          </div>
+          {entry.data.tags && entry.data.tags.length > 0 && (
+            <>
+              <div class="w-1 h-1 bg-cohere-hairline rounded-full"></div>
+              <div class="flex gap-2">
+                {entry.data.tags.map((tag) => (
+                  <Tag variant="blog" label={tag} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
         
         <div class="pt-4 space-y-4">

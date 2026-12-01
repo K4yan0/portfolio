@@ -10,3 +10,41 @@
     @apply bg-cohere-canvas text-cohere-ink font-body;
   }
 }
+
+/* Editorial Prose Breakout: keep text at comfortable reading width while letting schemas & images span wider */
+.prose > :not(p:has(> img)):not(.mermaid-diagram):not(pre):not(table):not(figure) {
+  max-width: 68ch;
+}
+
+.prose p:has(> img),
+.prose figure,
+.prose .mermaid-diagram {
+  max-width: 100%;
+  width: 100%;
+}
+
+.prose img,
+.prose .mermaid-diagram {
+  cursor: zoom-in;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.prose img:hover {
+  opacity: 0.95;
+}
+
+.prose .mermaid-diagram {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #d9d9dd;
+  background-color: #ffffff;
+}
+
+.prose .mermaid-diagram:hover {
+  border-color: #17171c;
+}
+
+.prose .mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}

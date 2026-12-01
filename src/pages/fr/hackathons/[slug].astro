@@ -26,7 +26,7 @@ const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL.re
 ---
 
 <BaseLayout title={`${entry.data.title} | Hackathon`} description={entry.data.description} image={entry.data.coverImage}>
-  <div class="w-full max-w-6xl mx-auto flex flex-col lg:flex-row justify-start gap-12 lg:gap-16 xl:gap-20 items-start">
+  <div class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row justify-start gap-12 lg:gap-16 xl:gap-20 items-start">
 
     <!-- Sidebar Hackathon Sticky -->
     <aside class="hidden lg:block w-[240px] shrink-0 sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 self-start">
@@ -107,7 +107,7 @@ const base = import.meta.env.BASE_URL === '/' ? '' : import.meta.env.BASE_URL.re
     </aside>
 
     <!-- Contenu Principal de l'Étude de Cas -->
-    <article class="flex-1 min-w-0 max-w-3xl w-full">
+    <article class="flex-1 min-w-0 max-w-4xl w-full">
       <!-- Lien Retour Mobile -->
       <div class="lg:hidden mb-8">
         <a href={`${base}/fr/hackathons`} class="group inline-flex items-center gap-2 text-cohere-slate hover:text-cohere-nearblack transition-colors font-body text-[14px] no-underline">
